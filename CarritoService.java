@@ -1,0 +1,2 @@
+package com.pasteleria.service;
+import java.util.*; import java.math.*; import com.pasteleria.domain.*; public interface CarritoService { record Linea(Postre postre,int cantidad,BigDecimal importe){} record Resumen(List<Linea> lineas,BigDecimal subtotal,BigDecimal impuesto,BigDecimal envio,BigDecimal total){} void cambiar(Map<Integer,Integer> carrito,Integer id,int cantidad); Resumen resumen(Map<Integer,Integer> carrito); Pedido confirmar(Map<Integer,Integer> carrito,String usuario); }

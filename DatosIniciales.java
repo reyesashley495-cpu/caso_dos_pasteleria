@@ -1,0 +1,8 @@
+package com.pasteleria.config;
+import com.pasteleria.domain.*; import com.pasteleria.repository.*; import org.springframework.boot.*; import org.springframework.context.annotation.*; import org.springframework.security.crypto.password.PasswordEncoder; import java.math.*; import java.util.*;
+@Configuration public class DatosIniciales { @Bean CommandLineRunner cargar(CategoriaPostreRepository c,PostreRepository p,RolRepository r,UsuarioRepository u,ParametroRepository a,PasswordEncoder e){return args->{
+String[] nombres={"Tortas","Galletas","Tartas"}; List<CategoriaPostre> cats=new ArrayList<>(); for(String n:nombres){var x=new CategoriaPostre();x.setNombre(n);x.setActivo(true);cats.add(c.save(x));}
+String[] postres={"Torta de chocolate","Torta tres leches","Torta de zanahoria","Caja de brownies","Galletas de avena","Alfajores","Cheesecake de fresa","Tarta de limón"}; int[] precios={12500,11000,10500,6500,4200,5200,9800,8900}, stock={6,5,4,15,20,12,7,8}; for(int i=0;i<postres.length;i++){var x=new Postre();x.setNombre(postres[i]);x.setDescripcion("Postre artesanal");x.setCategoria(cats.get(i<3?0:i<6?1:2));x.setPrecio(BigDecimal.valueOf(precios[i]));x.setExistencias(stock[i]);x.setActivo(true);p.save(x);}
+for(String rol:List.of("ADMIN","CLIENTE")){var rr=new Rol();rr.setNombre(rol);r.save(rr);var x=new Usuario();x.setUsername(rol.toLowerCase());x.setNombre(rol);x.setApellidos("Prueba");x.setCorreo(rol.toLowerCase()+"@dulceantojo.test");x.setPassword(e.encode(rol.equals("ADMIN")?"Admin123*":"Cliente123*"));x.setActivo(true);x.setRoles(Set.of(rr));u.save(x);}
+for(String[] v:new String[][]{{"IVA_PORCENTAJE","13"},{"COSTO_ENVIO","1500"}}){var x=new Parametro();x.setClave(v[0]);x.setValor(v[1]);a.save(x);}
+};}}

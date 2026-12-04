@@ -1,0 +1,7 @@
+package com.pasteleria.config;
+import com.pasteleria.repository.*; import org.springframework.context.annotation.*; import org.springframework.security.config.annotation.web.builders.HttpSecurity; import org.springframework.security.web.SecurityFilterChain; import org.springframework.security.core.userdetails.*; import org.springframework.security.crypto.password.*; import org.springframework.security.crypto.bcrypt.*;
+@Configuration public class SeguridadConfig {
+@Bean PasswordEncoder encoder(){return new BCryptPasswordEncoder();}
+@Bean UserDetailsService usuarios(UsuarioRepository repo){return nombre -> {var u=repo.findByUsername(nombre).orElseThrow(()->new UsernameNotFoundException(nombre)); return User.withUsername(u.getUsername()).password(u.getPassword()).disabled(!u.isActivo()).roles(u.getRoles().stream().map(r->r.getNombre()).toArray(String[]::new)).build();};}
+@Bean SecurityFilterChain seguridad(HttpSecurity http)throws Exception{return http.authorizeHttpRequests(a->a.requestMatchers("/","/login","/registro/**","/postres/catalogo","/consultas/postres","/css/**","/promo.html","/error","/acceso-denegado").permitAll().requestMatchers("/carrito/**","/pedidos/**").hasRole("CLIENTE").anyRequest().hasRole("ADMIN")).formLogin(f->f.loginPage("/login").defaultSuccessUrl("/",true).permitAll()).logout(l->l.logoutSuccessUrl("/")).exceptionHandling(e->e.accessDeniedPage("/acceso-denegado")).build();}
+}
